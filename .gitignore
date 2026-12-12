@@ -1,0 +1,9 @@
+node_modules/
+dist/
+# נתוני החנות – לא מעלים לאינטרנט
+*.xlsx
+local/
+*.backup.json
+test-results/
+playwright-report/
+.DS_Store
