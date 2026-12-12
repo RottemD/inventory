@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { registerSW } from 'virtual:pwa-register'
+import { startAutoBackup } from './cloud.ts'
 import { CountScreen } from './components/CountScreen.tsx'
 import { Welcome } from './components/Welcome.tsx'
 import { getLines, getOpenCount } from './db/repo.ts'
@@ -19,6 +20,8 @@ export function App() {
   useEffect(() => {
     notifyUpdate = () => setHasUpdate(true)
   }, [])
+
+  useEffect(startAutoBackup, [])
 
   const data = useLiveQuery(async () => {
     const count = await getOpenCount()

@@ -6,6 +6,7 @@ import * as repo from '../db/repo.ts'
 import { parseWorkbook } from '../excel/import.ts'
 import { saving } from '../saving.ts'
 import type { Count, CountLine } from '../types.ts'
+import { CloudSection } from './CloudSection.tsx'
 import type { ExportRequest } from './ExportDialog.tsx'
 import { FileButton } from './FileButton.tsx'
 import { Modal, type ConfirmOptions } from './Modal.tsx'
@@ -69,10 +70,15 @@ export function SettingsDialog(props: {
   return (
     <Modal title="הגדרות" onClose={onClose}>
       <section>
-        <h3>גיבוי</h3>
+        <h3>גיבוי אוטומטי לענן</h3>
+        <CloudSection confirm={confirm} onRestored={onClose} />
+      </section>
+
+      <section>
+        <h3>גיבוי לקובץ</h3>
         <p className="muted">
           {lastBackup
-            ? `גיבוי אחרון: ${new Date(lastBackup.value).toLocaleString('he-IL')}`
+            ? `גיבוי אחרון: ${new Date(Number(lastBackup.value)).toLocaleString('he-IL')}`
             : 'עוד לא בוצע גיבוי.'}
         </p>
         <div className="actions">

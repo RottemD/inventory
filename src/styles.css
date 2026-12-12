@@ -54,6 +54,9 @@ button.big { min-height: 64px; font-size: 1.2rem; }
 .total { margin-inline-start: auto; }
 .total b { font-size: 1.5rem; color: var(--green); }
 .saved { min-width: 70px; color: var(--green); font-size: 1rem; }
+.cloud { color: var(--gray); font-size: 1rem; }
+.welcome details form { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+summary { min-height: 44px; cursor: pointer; }
 .saved.error { color: var(--red); font-weight: 700; }
 progress { width: 100%; height: 10px; accent-color: var(--green); }
 .toolbar { display: flex; gap: 8px; }

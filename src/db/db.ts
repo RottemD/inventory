@@ -3,7 +3,7 @@ import type { Count, CountLine, Product } from '../types.ts'
 
 export interface Meta {
   key: string
-  value: number
+  value: number | string
 }
 
 export const db = new Dexie('inventory') as Dexie & {

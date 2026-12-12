@@ -3,6 +3,7 @@ import { parseBackup, restoreBackup } from '../db/backup.ts'
 import * as repo from '../db/repo.ts'
 import { parseWorkbook } from '../excel/import.ts'
 import { saving } from '../saving.ts'
+import { CloudSection } from './CloudSection.tsx'
 import { FileButton } from './FileButton.tsx'
 
 export function Welcome() {
@@ -43,6 +44,10 @@ export function Welcome() {
         accept=".json,application/json"
         onFile={async (file) => saving(restoreBackup(parseBackup(await file.text())))}
       />
+      <details>
+        <summary>שחזור מגיבוי בענן</summary>
+        <CloudSection />
+      </details>
       {import.meta.env.DEV && <button onClick={loadSeed}>טען נתוני פיתוח</button>}
     </main>
   )

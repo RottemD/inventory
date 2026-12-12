@@ -1,6 +1,7 @@
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { cloudState } from '../cloud.ts'
 import { db } from '../db/db.ts'
 import * as repo from '../db/repo.ts'
 import { formatMoney, parseDraft, pressKey, totalValue } from '../lib/num.ts'
@@ -47,8 +48,10 @@ export function CountScreen({ count, lines }: { count: Count; lines: CountLine[]
   const saveStatus = useSaveStatus()
   const meta = useLiveQuery(async () => {
     const [change, backup] = await db.meta.bulkGet(['lastChangeAt', 'lastBackupAt'])
-    return { change: change?.value ?? 0, backup: backup?.value ?? 0 }
+    return { change: Number(change?.value ?? 0), backup: Number(backup?.value ?? 0) }
   })
+
+  const cloud = useLiveQuery(cloudState)
 
   const byId = useMemo(() => new Map(lines.map((l) => [l.productId, l])), [lines])
   const numbers = useMemo(() => new Map(lines.map((l, i) => [l.productId, i + 1])), [lines])
@@ -145,10 +148,16 @@ export function CountScreen({ count, lines }: { count: Count; lines: CountLine[]
   // תזכורת: יום אחרי הגיבוי האחרון (או אחרי תחילת הספירה), אם יש שינויים שלא גובו
   const needsBackup =
     !reminderClosed &&
+    cloud &&
+    !cloud.url &&
     counted > 0 &&
     meta &&
     meta.change > meta.backup &&
     Date.now() - (meta.backup || count.createdAt) > DAY
+
+  // אזהרה אם הגיבוי לענן נכשל כבר חצי שעה (או שלא הצליח אף פעם)
+  const cloudStuck =
+    cloud?.url && cloud.failingSince && (!cloud.okAt || Date.now() - cloud.failingSince > 30 * 60_000)
 
   return (
     <div className="screen">
@@ -164,6 +173,11 @@ export function CountScreen({ count, lines }: { count: Count; lines: CountLine[]
             {saveStatus === 'saved' && '✓ נשמר'}
             {saveStatus === 'error' && '⚠️ השמירה נכשלה!'}
           </span>
+          {cloud?.url && cloud.okAt > 0 && (
+            <span className="cloud" data-testid="cloud">
+              ☁️ גובה ב-{new Date(cloud.okAt).toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })}
+            </span>
+          )}
         </div>
         <progress value={counted} max={lines.length || 1} />
         <div className="toolbar">
@@ -198,6 +212,12 @@ export function CountScreen({ count, lines }: { count: Count; lines: CountLine[]
             </button>
           ))}
         </nav>
+        {cloudStuck && (
+          <div className="reminder">
+            <span>⚠️ הגיבוי לענן לא מצליח. בדוק את האינטרנט.</span>
+            <button onClick={() => setSettings(true)}>פרטים</button>
+          </div>
+        )}
         {needsBackup && (
           <div className="reminder">
             <span>💾 כדאי לגבות — יש שינויים שלא גובו.</span>
